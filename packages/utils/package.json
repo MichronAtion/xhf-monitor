@@ -1,0 +1,7 @@
+{
+  "name": "@monitor/utils",
+  "version": "1.0.0",
+  "description": "服务监控工具库",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

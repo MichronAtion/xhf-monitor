@@ -1,0 +1,7 @@
+{
+  "name": "@monitor/components",
+  "version": "1.0.0",
+  "description": "服务监控组件库",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

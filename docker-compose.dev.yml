@@ -1,0 +1,19 @@
+# 本地开发：只启动 MongoDB，前后端仍用 pnpm dev
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#
+# monitor-server/.env:
+#   MONGODB_URI=mongodb://127.0.0.1:27017/monitor
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: monitor-mongo-dev
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data_dev:/data/db
+
+volumes:
+  mongo_data_dev:

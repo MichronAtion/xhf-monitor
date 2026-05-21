@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+.git
+**/.env
+**/.env.local
+**/coverage
+**/.rollup.cache
+**/tsconfig.tsbuildinfo
+**/.tmp
+**/public/mockServiceWorker.js
+agent-transcripts
+terminals
