@@ -13,6 +13,7 @@ export function initMonitor() {
     request: {
       denyUrls: [/\/api\/events/, /\/api\/stats/, /\/api\/alerts/],
     },
+    // 管理端会播放 rrweb 回放（sandbox iframe），开启录制会导致 hook 注入报错
     replay: { enabled: false },
   });
 }

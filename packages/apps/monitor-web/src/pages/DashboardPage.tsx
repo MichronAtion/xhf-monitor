@@ -1,4 +1,4 @@
-import { captureException } from '@monitor/sdk';
+import { captureException } from '@/shared/monitor';
 import { Button, Card, Col, Row, Statistic, Table, Typography } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 import { getStats } from '@/features/stats/api/stats.api';
@@ -16,7 +16,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadStats = useCallback(async () => {
+  const reloadStats = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -29,12 +29,34 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    void loadStats();
-  }, [loadStats]);
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const data = await getStats();
+        if (!cancelled) {
+          setStats(data);
+          setError(null);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : '加载统计失败');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const triggerTestError = () => {
     captureException(new Error('Dashboard 测试错误'));
-    setTimeout(() => void loadStats(), 1500);
+    setTimeout(() => void reloadStats(), 1500);
   };
 
   const typeRows = Object.entries(stats.byType).map(([type, count]) => ({
@@ -44,7 +66,7 @@ export default function DashboardPage() {
   }));
 
   return (
-    <div>
+    <div style={{ padding: 16 }}>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Typography.Title level={4} style={{ margin: 0 }}>
           监控总览

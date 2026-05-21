@@ -38,6 +38,123 @@ export class EventsService {
     return { accepted: ingested.length, ingested };
   }
 
+  async findById(eventId: string): Promise<MonitorEvent | null> {
+    const doc = await this.eventModel.findOne({ eventId }).lean().exec();
+    return doc ? (doc as MonitorEvent) : null;
+  }
+
+  async findReplayNear(
+    appId: string,
+    timestamp: number,
+    windowMs = 5 * 60 * 1000,
+  ): Promise<MonitorEvent[]> {
+    const docs = await this.eventModel
+      .find({
+        appId,
+        type: 'replay',
+        timestamp: { $gte: timestamp - windowMs, $lte: timestamp + windowMs },
+      })
+      .sort({ timestamp: 1 })
+      .limit(20)
+      .lean()
+      .exec();
+    return docs as MonitorEvent[];
+  }
+
+  async getPerformanceSummary(options?: { appId?: string; limit?: number }) {
+    const match: Record<string, unknown> = { type: 'performance' };
+    if (options?.appId) match.appId = options.appId;
+
+    const rows = await this.eventModel
+      .aggregate<{
+        url: string;
+        appId: string;
+        navigationLoad?: number;
+        domReady?: number;
+        ttfb?: number;
+        lcp?: number;
+        cls?: number;
+        slowResourceCount: number;
+        reportCount: number;
+        latestEventId: string;
+        latestTimestamp: number;
+      }>([
+        { $match: match },
+        { $sort: { timestamp: -1 } },
+        {
+          $group: {
+            _id: { url: { $ifNull: ['$url', ''] }, appId: '$appId' },
+            navigationLoad: {
+              $max: {
+                $cond: [
+                  { $eq: ['$extra.kind', 'navigation'] },
+                  '$extra.metrics.load',
+                  null,
+                ],
+              },
+            },
+            domReady: {
+              $max: {
+                $cond: [
+                  { $eq: ['$extra.kind', 'navigation'] },
+                  '$extra.metrics.domReady',
+                  null,
+                ],
+              },
+            },
+            ttfb: {
+              $max: {
+                $cond: [
+                  { $eq: ['$extra.kind', 'navigation'] },
+                  '$extra.metrics.ttfb',
+                  null,
+                ],
+              },
+            },
+            lcp: {
+              $max: {
+                $cond: [{ $eq: ['$extra.kind', 'web-vital'] }, '$extra.lcp', null],
+              },
+            },
+            cls: {
+              $max: {
+                $cond: [{ $eq: ['$extra.kind', 'web-vital'] }, '$extra.cls', null],
+              },
+            },
+            slowResourceCount: {
+              $sum: {
+                $cond: [{ $eq: ['$extra.kind', 'resource'] }, 1, 0],
+              },
+            },
+            reportCount: { $sum: 1 },
+            latestEventId: { $first: '$eventId' },
+            latestTimestamp: { $first: '$timestamp' },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            url: '$_id.url',
+            appId: '$_id.appId',
+            navigationLoad: 1,
+            domReady: 1,
+            ttfb: 1,
+            lcp: 1,
+            cls: 1,
+            slowResourceCount: 1,
+            reportCount: 1,
+            latestEventId: 1,
+            latestTimestamp: 1,
+          },
+        },
+        { $sort: { latestTimestamp: -1 } },
+        { $limit: Math.min(200, options?.limit ?? 100) },
+      ])
+      .exec();
+
+    return { list: rows, total: rows.length };
+  }
+
   async findAll(options?: {
     appId?: string;
     type?: MonitorEvent['type'];

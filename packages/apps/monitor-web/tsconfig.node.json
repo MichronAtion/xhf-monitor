@@ -6,6 +6,7 @@
     "module": "esnext",
     "types": ["node"],
     "skipLibCheck": true,
+    "rootDir": ".",
 
     /* Bundler mode */
     "moduleResolution": "bundler",

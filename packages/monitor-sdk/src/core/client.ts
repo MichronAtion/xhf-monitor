@@ -130,7 +130,10 @@ export class MonitorClient implements IntegrationClient {
   async flush(): Promise<void> {
     if (this.queue.length === 0) return;
     const batch = this.queue.splice(0, this.queue.length);
-    await sendEvents(this.config.endpoint, batch);
+    const ok = await sendEvents(this.config.endpoint, batch);
+    if (!ok) {
+      this.queue.unshift(...batch);
+    }
   }
 
   async close(): Promise<void> {

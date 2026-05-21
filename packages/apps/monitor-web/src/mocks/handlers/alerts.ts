@@ -3,6 +3,7 @@ import type { AlertItem, GetAlertsResponse } from '@/features/alerts/types';
 
 const mockAlerts: AlertItem[] = Array.from({ length: 57 }).map((_, i) => ({
   id: `alert-${i + 1}`,
+  eventId: i === 0 ? 'evt-error-js-1' : undefined,
   title: `Mock Alert ${i + 1}`,
   status: i % 3 === 0 ? 'open' : i % 3 === 1 ? 'claimed' : 'resolved',
   severity: i % 3 === 0 ? 'p1' : i % 3 === 1 ? 'p2' : 'p3',

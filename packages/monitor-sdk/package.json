@@ -16,9 +16,15 @@
   "files": [
     "dist"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MichronAtion/xhf-monitor.git",
+    "directory": "packages/monitor-sdk"
+  },
   "scripts": {
     "build": "rollup -c",
-    "dev": "rollup -c -w"
+    "dev": "rollup -c -w",
+    "prepare": "rollup -c"
   },
   "peerDependencies": {
     "rrweb": "^2.0.0"

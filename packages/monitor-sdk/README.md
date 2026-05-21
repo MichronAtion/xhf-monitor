@@ -17,10 +17,51 @@
 
 ## 安装
 
+### 从 npm（发布后）
+
 ```bash
 pnpm add @monitor/sdk
 # 启用录屏回放时需额外安装
 pnpm add rrweb
+```
+
+### 从 GitHub monorepo 子目录安装（本地联调）
+
+仓库地址：`https://github.com/MichronAtion/xhf-monitor`
+
+在**其它项目**根目录执行（将 `master` 换成你的分支名或 tag）：
+
+```bash
+# pnpm（推荐）
+pnpm add @monitor/sdk@git+https://github.com/MichronAtion/xhf-monitor.git#master:packages/monitor-sdk
+
+# npm
+npm install @monitor/sdk@git+https://github.com/MichronAtion/xhf-monitor.git#master:packages/monitor-sdk
+
+# yarn
+yarn add @monitor/sdk@git+https://github.com/MichronAtion/xhf-monitor.git#master:packages/monitor-sdk
+```
+
+或在 `package.json` 中写：
+
+```json
+{
+  "dependencies": {
+    "@monitor/sdk": "git+https://github.com/MichronAtion/xhf-monitor.git#master:packages/monitor-sdk"
+  }
+}
+```
+
+安装时会自动执行 `prepare` 构建 `dist/`。若启用录屏，还需：
+
+```bash
+pnpm add rrweb
+```
+
+**私有仓库**请改用 SSH：
+
+```bash
+pnpm add @monitor/sdk@git+ssh://git@github.com/MichronAtion/xhf-monitor.git#master:packages/monitor-sdk
 ```
 
 ## 快速开始（Web）

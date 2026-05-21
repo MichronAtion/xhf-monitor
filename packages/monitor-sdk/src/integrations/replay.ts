@@ -36,6 +36,8 @@ export function createReplayIntegration(options: ReplayOptions = {}): Integratio
               }
             },
             maskAllInputs: options.maskAllInputs ?? true,
+            blockSelector: '.replayer-wrapper, .rr-block',
+            recordCrossOriginIframes: false,
           });
           stopRecord = typeof stop === 'function' ? stop : undefined;
         } catch {

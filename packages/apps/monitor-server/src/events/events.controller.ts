@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { AlertsService } from '../alerts/alerts.service';
 import type { MonitorEvent } from '../common/types/monitor-event';
 import { IngestEventsDto } from './dto/ingest-events.dto';
@@ -40,6 +40,32 @@ export class EventsController {
       limit: limit ? Number(limit) : undefined,
     });
     return { list: events, total: events.length };
+  }
+
+  @Get('events/:eventId')
+  async detail(@Param('eventId') eventId: string) {
+    const event = await this.eventsService.findById(eventId);
+    if (!event) {
+      throw new NotFoundException(`Event ${eventId} not found`);
+    }
+
+    let replayEvents: MonitorEvent[] = [];
+    if (event.type === 'error' || event.type === 'blank_screen') {
+      replayEvents = await this.eventsService.findReplayNear(event.appId, event.timestamp);
+    }
+
+    return { event, replayEvents };
+  }
+
+  @Get('performance/summary')
+  performanceSummary(
+    @Query('appId') appId?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.eventsService.getPerformanceSummary({
+      appId,
+      limit: limit ? Number(limit) : undefined,
+    });
   }
 
   @Get('stats')

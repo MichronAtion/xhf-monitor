@@ -1,8 +1,13 @@
+import { resolveActiveMenu } from "@/navigation/activeMenu";
 import { menuItems, type AppMenuItem } from "@/navigation/menu";
 import type { MenuProps } from "antd";
 import { Menu } from "antd";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+
+type RouteLocationState = {
+  from?: string;
+};
 
 function hasPermission(
   required: string[] | undefined,
@@ -32,7 +37,8 @@ function filterMenusBtPermission(
 
 export default function AppSider() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   const userPermissions = useMemo(
     () =>
@@ -42,6 +48,14 @@ export default function AppSider() {
         "http-health-check:view",
         "http:task:list",
         "http:task:create",
+        "frontend-error-report:view",
+        "frontend:error:js",
+        "frontend:error:resource",
+        "frontend:error:promise",
+        "performance-monitor:view",
+        "performance:page:stuck",
+        "performance:page:load-time",
+        "performance:page:performance-metrics",
       ]),
     [],
   );
@@ -60,9 +74,25 @@ export default function AppSider() {
     }));
   }, [userPermissions]);
 
-  const defaultOpenKeys = useMemo(() => {
-    const parent = menuItems.find(m => m.children?.some(c => pathname.startsWith(c.path)));
-    return parent ? [parent.path] : [];
-  }, [pathname]);
-  return <Menu mode="inline" items={items} selectedKeys={[pathname]} defaultOpenKeys={defaultOpenKeys} onClick={({key}) => navigate(key)} />;
+  const fromPath = (location.state as RouteLocationState | null)?.from;
+  const { selectedKey, openKeys: routeOpenKeys } = useMemo(
+    () => resolveActiveMenu(pathname, fromPath),
+    [pathname, fromPath],
+  );
+  const [openKeys, setOpenKeys] = useState(routeOpenKeys);
+
+  useEffect(() => {
+    setOpenKeys(routeOpenKeys);
+  }, [routeOpenKeys]);
+
+  return (
+    <Menu
+      mode="inline"
+      items={items}
+      selectedKeys={[selectedKey]}
+      openKeys={openKeys}
+      onOpenChange={setOpenKeys}
+      onClick={({ key }) => navigate(key)}
+    />
+  );
 }

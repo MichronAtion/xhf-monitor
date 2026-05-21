@@ -12,6 +12,8 @@ export type AlertFilterFormValues = {
 
 export type AlertItem = {
   id: string;
+  eventId?: string;
+  appId?: string;
   status: AlertStatus;
   severity: AlertSeverity;
   service: string;

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Layout } from 'antd'
 import { Outlet } from 'react-router-dom'
+import { ModalHolder } from '@/shared/ui/modal/Modal'
 import styles from './MainLayout.module.scss'
 const { Header, Content, Sider } = Layout;
 
@@ -27,6 +28,7 @@ export default function MainLayout() {
           </Suspense>
         </Content>
       </Layout>
+      <ModalHolder />
     </Layout>
   );
 }

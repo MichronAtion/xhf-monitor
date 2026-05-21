@@ -64,20 +64,20 @@ export const menuItems: AppMenuItem[] = [
     icon: "performance",
     permissionCodes: ['performance-monitor:view'],
     children: [{
-      label: '页面卡顿',
-      path: '/performance-monitor/page-stuck',
-      icon: 'page-stuck',
-      permissionCodes: ['performance:page:stuck'],
+      label: '页面性能汇总',
+      path: '/performance-monitor/page-performance-metrics',
+      icon: 'page-performance-metrics',
+      permissionCodes: ['performance:page:performance-metrics'],
     }, {
       label: '页面加载时间',
       path: '/performance-monitor/page-load-time',
       icon: 'page-load-time',
       permissionCodes: ['performance:page:load-time'],
     }, {
-      label: '页面性能指标',
-      path: '/performance-monitor/page-performance-metrics',
-      icon: 'page-performance-metrics',
-      permissionCodes: ['performance:page:performance-metrics'],
+      label: '页面卡顿',
+      path: '/performance-monitor/page-stuck',
+      icon: 'page-stuck',
+      permissionCodes: ['performance:page:stuck'],
     }]
   },
   {
